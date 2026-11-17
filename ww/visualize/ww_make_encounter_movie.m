@@ -43,10 +43,9 @@ viewEnd   = [az(2) el(2)];
 tstart = NaT;
 tend = NaT;
 
-if strcmp(HANDLES.ui.viz.encColorBy.Value,'Species')
-    firstSp = cellfun(@(t) t.('Species')(1), whale, 'UniformOutput', false);
-    unqSpecies = unique([firstSp{:}],'stable');
-end
+firstSp = cellfun(@(t) string(t.('Species')(1)), whale, 'UniformOutput', false);
+unqSpecies = unique([firstSp{:}],'stable');
+spTitle = char(strjoin(unqSpecies, ', ')); % species line for title when coloring by whale number
 
 for wn = 1:numel(whale)
 
@@ -172,11 +171,13 @@ for it = 1:length(tplot)
     grid on
     box on
 
-    title({ ...
-        strrep(PARAMS.project.DataSourceName,'_',' '), ...
-        [num2str(h0(1)) '°N, ' num2str(h0(2)) '°E']...
-        [datestr(tplot(it)+years(2000)), ' UTC']}, ...
-        'Interpreter','none')
+    titleLines = {strrep(PARAMS.project.DataSourceName,'_',' ')};
+    if strcmp(HANDLES.ui.viz.encColorBy.Value,'Whale number')
+        titleLines{end+1} = spTitle; % species below deployment
+    end
+    titleLines = [titleLines, {[num2str(h0(1)) '°N, ' num2str(h0(2)) '°E'], ...
+        [datestr(tplot(it)+years(2000)), ' UTC']}];
+    title(titleLines, 'Interpreter','none')
 
     view(viewVec(:,it).')
 

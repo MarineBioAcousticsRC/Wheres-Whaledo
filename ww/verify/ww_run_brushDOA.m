@@ -324,6 +324,33 @@ else % if input is letter, perform associated function
             ww_generateSpectraPlot('species', DET, f, brushing);
             ww_refresh_encounter_options(); % deleting detections can remove a whale's last remaining label
 
+        case 'c' % clean: auto-remove isolated points (nearest-neighbor distance > mean + 3 std)
+            DETprev = DET; % set DETprev as current state for undo
+
+            nRemoved = zeros(1,nArr);
+            for a = 1:nArr
+                if height(DET{a}) < 3
+                    continue
+                end
+                d = nearestNeighborDist(DET{a});
+                thr = mean(d, 'omitnan') + 3*std(d, 'omitnan');
+                iRemove = d > thr;
+                nRemoved(a) = sum(iRemove);
+                if nRemoved(a) > 0
+                    DET{a}(iRemove, :) = [];
+                    refreshArrayPlots(a)
+                end
+            end
+
+            for a = 1:nArr
+                fprintf('Auto-clean: removed %d points from array %d.\n', nRemoved(a), a);
+            end
+            fprintf('Press ''u'' to undo.\n');
+
+            % update spectra figure
+            ww_generateSpectraPlot('species', DET, f, brushing);
+            ww_refresh_encounter_options(); % removal can delete a whale's last remaining label
+
         case 'a'
             if nArr < 2
                 msgbox('Whale association requires two arrays.', 'Associate whales');
@@ -450,6 +477,44 @@ else % if input is letter, perform associated function
     end % end key input toggles
 end
 
+end
+
+%% Nearest-neighbor distance for each detection of one array
+function d = nearestNeighborDist(DETa)
+% Distance is computed in (time, azimuth, elevation) space. Time is
+% converted to "degree-equivalents" with tScale so it can be combined with
+% the angles: tScale degrees per second of time separation.
+tScale = 1; % [deg/s] -- tuning knob for how much time separation counts
+
+t = seconds(DETa.TDet - DETa.TDet(1)) * tScale;
+X = [t, DETa.Ang(:,1), DETa.Ang(:,2)];
+n = size(X,1);
+
+% sort by time so the search can stop once the time gap alone exceeds the
+% best distance found so far (avoids an O(n^2) all-pairs computation)
+[~, iSort] = sort(X(:,1));
+Xs = X(iSort,:);
+ds = nan(n,1);
+for i = 1:n
+    if any(isnan(Xs(i,:))), continue, end
+    best = inf;
+    % search forward in time
+    for j = i+1:n
+        if Xs(j,1) - Xs(i,1) >= best, break, end
+        dij = sqrt(sum((Xs(j,:) - Xs(i,:)).^2));
+        if dij < best, best = dij; end
+    end
+    % search backward in time
+    for j = i-1:-1:1
+        if Xs(i,1) - Xs(j,1) >= best, break, end
+        dij = sqrt(sum((Xs(j,:) - Xs(i,:)).^2));
+        if dij < best, best = dij; end
+    end
+    if isfinite(best), ds(i) = best; end
+end
+
+d = nan(n,1);
+d(iSort) = ds; % back to original row order
 end
 
 % ww_pad_label_assign is now its own file (ww_pad_label_assign.m) so

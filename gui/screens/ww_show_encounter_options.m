@@ -102,6 +102,7 @@ HANDLES.ui.enc.infoText = uitextarea(col1, ...
     "• Press numbers to assign whale number labels"
     "• Press 'e' to assign a whale number greater than 9"
     "• Press 'd' to delete detections"
+    "• Press 'c' to auto-remove isolated detections"
     "• Press 'z' to turn zooming on"
     "• Press 'x' to turn zooming off"
     "• Press 'r' to reset zoom"

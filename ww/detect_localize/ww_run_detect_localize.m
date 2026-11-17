@@ -98,6 +98,7 @@ for k = 1:height(encFile) % for each encounter
         continue
     end
 
+    hasDets = false(1,length(instruments)); % track which instruments had detections this encounter
     for j = 1:length(instruments) % run this per instrument
 
         % subset xwav directory (from above)
@@ -182,6 +183,20 @@ for k = 1:height(encFile) % for each encounter
         end % loop for reading xwav files
 
         detTable = vertcat(detTable{:}); % combine subtables
+
+        % if nothing crossed the detection threshold for this instrument,
+        % save an empty table with the expected columns and move on
+        if height(detTable) == 0
+            fprintf("No detections above threshold for %s in encounter %d/%d (%s) \n", ...
+                instruments(j), k, height(encFile), string(encFile.encN(k)));
+            DET{j} = cell2table(cell(0,12), 'VariableNames', ...
+                {'TDet','DAmp','Ang','DOA','TDOA','XAmp','Spectra','PeakFr','ppRL','Label','color','Species'});
+            freq{j} = [];
+            p{j} = detParam;
+            continue
+        end
+        hasDets(j) = true;
+
         % add in a few more empty columns for brushing
         detTable.('Label') = num2str(zeros(size(detTable.('TDet'))));
         detTable.('color') = 2.*ones(size(detTable.('TDet')));
@@ -204,9 +219,16 @@ for k = 1:height(encFile) % for each encounter
 
         % save info from this instrument
         DET{j} = detTable;
-        freq{j} = fCell{1}; % frequency vectors all the same, grab the first one
+        freq{j} = fCell{find(~cellfun(@isempty,fCell),1)}; % frequency vectors all the same, grab the first non-empty one
         p{j} = detParam;
 
+    end
+
+    % skip saving if no instrument had any detections this encounter
+    if ~any(hasDets)
+        fprintf("Skipping encounter %d/%d (%s): no detections on any instrument, nothing saved \n", ...
+            k, height(encFile), string(encFile.encN(k)));
+        continue
     end
 
     % save the output for this encounter

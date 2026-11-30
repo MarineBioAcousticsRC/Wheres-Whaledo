@@ -83,7 +83,7 @@ else
     fig = figure('Name', 'Brush DOA'); % generate figure
 end
 
-fig.Position = brushing.params.figPosition;
+fig.Position = ww_screen_pos(brushing.params.figPosition); % scaled to this monitor
 brushing.hFig = fig;
 % three scatters per array, in order: t vs az, t vs el, az vs el
 % (array 1 is hScatter(1:3), array 2 is hScatter(4:6))

@@ -27,7 +27,9 @@ brushing.params.colorMat(21, :) = [0.415686, 0.352941, 0.803922]; % Whale 19 (sl
 brushing.params.colorMat(22, :) = [0.607843, 0.588235, 0.098039]; % Whale 20 (olive)
 
 
-brushing.params.colorLegendPos = [20 100 200 921]; % Label Color Legend Position 
+% Window positions [left bottom width height] in pixels for a 1920x1080
+% screen; ww_screen_pos scales them to the actual monitor at run time.
+brushing.params.colorLegendPos = [20 100 200 921]; % Label Color Legend Position
 brushing.params.pos3D = [1364 97 554 420]; % 3D figure position
 brushing.params.spectraPos = [1366 554 560 468]; % spectra position
 brushing.params.figPosition = [223 98 1139 869]; % Figure position

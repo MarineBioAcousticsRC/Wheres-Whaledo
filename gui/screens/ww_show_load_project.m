@@ -7,17 +7,35 @@ function ww_show_load_project()
 
 global PARAMS HANDLES
 
-PARAMS.projectSaveFolder = uigetdir(pwd, "Select Project Folder");
+selFolder = uigetdir(pwd, "Select Project Folder");
 
 HANDLES.fig.main.Visible = 'off';
 HANDLES.fig.main.Visible = 'on';
 drawnow;
 
-cfgFile = dir(PARAMS.projectSaveFolder + "\**\config\*_metadata.mat"); % config file
+if isequal(selFolder,0); return; end % user cancelled
+
+% strip trailing separators so a drive root like "E:\" becomes "E:"
+PARAMS.projectSaveFolder = strip(string(selFolder), "right", "\");
+
+% look in <project>\config first; only search subfolders if that fails and
+% we're not at a drive root (a recursive search there would scan the whole drive)
+cfgFile = dir(PARAMS.projectSaveFolder + "\config\*_metadata.mat"); % config file
+isDriveRoot = ~contains(PARAMS.projectSaveFolder, "\");
+if isempty(cfgFile) && ~isDriveRoot
+    cfgFile = dir(PARAMS.projectSaveFolder + "\**\config\*_metadata.mat");
+end
 
 if numel(cfgFile) == 1 % if we found one metadata file
     project = load(fullfile(cfgFile(1).folder,cfgFile(1).name)); % load config file into global PARAMS
     PARAMS.project = project.project;
+    % project folder is the parent of the config folder
+    PARAMS.projectSaveFolder = strip(string(fileparts(cfgFile(1).folder)), "right", "\");
+    % rebuild relative paths (repairs configs saved with <missing> paths)
+    PARAMS.project.ConfigRelFilePath = "\config\" + string(cfgFile(1).name);
+    if isfield(PARAMS.project,'InstrumentOrientationRelPath')
+        PARAMS.project.InstrumentOrientationRelPath = "\instrument_orientation";
+    end
     ww_show_workflow();  % pull up the next screen
 
 elseif isempty(cfgFile) % if we didn't find a metadata file

@@ -35,7 +35,7 @@ repoPaths = string(fullfile({repoFolders(repoMatch).folder}, {repoFolders(repoMa
 % in case you've recalculated the orientations
 if ~isempty(projPaths) && ~isempty(repoPaths)
     % matches in both -> use project
-    PARAMS.project.InstrumentOrientationRelPath = extractAfter(projPrecalcRoot,PARAMS.project.ProjectDir);
+    PARAMS.project.InstrumentOrientationRelPath = "\instrument_orientation";
     project = PARAMS.project;
     cfgDir = fullfile(PARAMS.projectSaveFolder, "config");
     cfgFile = fullfile(cfgDir, project.ProjectName + "_metadata.mat"); % config file name
@@ -43,7 +43,7 @@ if ~isempty(projPaths) && ~isempty(repoPaths)
 
 elseif ~isempty(projPaths) && isempty(repoPaths)
     % only project -> use project
-    PARAMS.project.InstrumentOrientationRelPath = extractAfter(projPrecalcRoot,PARAMS.project.ProjectDir);
+    PARAMS.project.InstrumentOrientationRelPath = "\instrument_orientation";
     project = PARAMS.project;
     cfgDir = fullfile(PARAMS.projectSaveFolder, "config");
     cfgFile = fullfile(cfgDir, project.ProjectName + "_metadata.mat"); % config file name
@@ -54,7 +54,7 @@ elseif isempty(projPaths) && ~isempty(repoPaths)
     repoMatchedFolder = repoFolders(find(repoMatch, 1));
     srcFolder = fullfile(repoMatchedFolder.folder, repoMatchedFolder.name);
     copyfile(fullfile(srcFolder, '*'), projPrecalcRoot);
-    PARAMS.project.InstrumentOrientationRelPath = extractAfter(projPrecalcRoot,PARAMS.projectSaveFolder);
+    PARAMS.project.InstrumentOrientationRelPath = "\instrument_orientation";
     project = PARAMS.project;
     cfgDir = fullfile(PARAMS.projectSaveFolder, "config");
     cfgFile = fullfile(cfgDir, project.ProjectName + "_metadata.mat"); % config file name

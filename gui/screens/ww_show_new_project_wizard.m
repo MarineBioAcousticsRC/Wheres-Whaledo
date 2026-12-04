@@ -244,7 +244,10 @@ drawnow;
     function onSave(~,~) % save inputs in the project and in global variables, open project home
         % read values from UI
         projectName = string(strtrim(HANDLES.ui.wizard.projectName.Value));
-        PARAMS.projectSaveFolder = strtrim(HANDLES.ui.wizard.saveFolder.Value)+"\"+projectName;
+        % strip trailing separators so a drive root like "E:\" becomes "E:"
+        % (otherwise "E:\" + "\" + name -> "E:\\name", which breaks relative paths)
+        saveFolder = strip(strtrim(string(HANDLES.ui.wizard.saveFolder.Value)), "right", "\");
+        PARAMS.projectSaveFolder = saveFolder + "\" + projectName;
         userId = string(strtrim(HANDLES.ui.wizard.userId.Value));
         dataSource = string(strtrim(HANDLES.ui.wizard.dataSource.Value));
         dataSourceType = string(HANDLES.ui.wizard.dataSourceType.Value);  % Deployment/Ensemble
@@ -263,7 +266,7 @@ drawnow;
         abstract = string(HANDLES.ui.wizard.abstract.Value);
 
         % ---- some catches for empty inputs ----
-        if strlength(PARAMS.projectSaveFolder)==0
+        if strlength(saveFolder)==0
             uialert(HANDLES.fig.main,"Please choose a valid Project Save Folder.","Invalid folder");
             return
         end
@@ -330,7 +333,7 @@ drawnow;
         end
 
         cfgFile = fullfile(cfgDir, project.ProjectName + "_metadata.mat"); % config file name
-        project.ConfigRelFilePath = extractAfter(cfgFile,PARAMS.projectSaveFolder); % save config file path for later
+        project.ConfigRelFilePath = "\config\" + project.ProjectName + "_metadata.mat"; % config path relative to project folder
         save(cfgFile,'project'); % save the inputted metadata
         PARAMS.project = project; % store this inputted info into global PARAMS
 

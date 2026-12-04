@@ -19,27 +19,36 @@ function [specClickTf, peakFr, ppSignal, f] = ww_calculate_click_params(clickBuf
 %   - f: vector, frequency bins (kHz)
 
 % ---- initialize FFT parameters ----
-detParam.fftSize = ceil(fs * detParam.frameLengthUs / 1E6);
-detParam.fftWindow = hann(detParam.fftSize)';
-buff = (detParam.bufferLength_ms/1E3)*fs; % calculate the number of samples to buffer on either side of the peak
-N = length(detParam.fftWindow);
-lowSpecIdx = round(detParam.bpEdges(1)/fs*detParam.fftSize);
-highSpecIdx = round(min(detParam.bpEdges(2),fs/2)/fs*detParam.fftSize);
+% FFT length is set by the user-specified bin width (GUI "Bin width (Hz)"),
+% so the spectrum bins and the transfer function frequencies are the same
+N = round(fs/detParam.binWidth_hz); % FFT length
+if abs(N*detParam.binWidth_hz - fs) > 1E-6*fs
+    warning('fs (%g Hz) is not an integer multiple of bin width (%g Hz); actual bin width is %g Hz.', ...
+        fs, detParam.binWidth_hz, fs/N)
+end
+detParam.fftSize = N;
+detParam.binWidth_hz = fs/N; % actual bin width used (equals GUI value when fs/binWidth is an integer)
+% bin k (1-based) is at (k-1)*binWidth Hz; bin N/2+1 is the Nyquist
+fAll = (0:floor(N/2))*detParam.binWidth_hz; % Hz, DC to Nyquist
+lowSpecIdx = round(detParam.bpEdges(1)/detParam.binWidth_hz) + 1;
+highSpecIdx = round(min(detParam.bpEdges(2),fs/2)/detParam.binWidth_hz) + 1;
 detParam.specRange = lowSpecIdx:highSpecIdx;
 detParam.tfFullFile = detParam.(inst).TFpath; % file path to transfer function
 detParam = sp_fn_interp_tf(detParam);
-f = 0:((fs/2)/1000)/((N/2)):((fs/2)/1000);
-f = f(detParam.specRange);
+f = fAll(detParam.specRange)/1000; % kHz
 sub = 10*log10(fs/N);
 
 % ---- calculate click spectrum ----
 winLength = length(clickBuff); % calculate window length
+if winLength > N
+    warning('Click buffer (%d samples) is longer than FFT length (%d); fft will truncate it. Use a smaller bin width or shorter buffer.', ...
+        winLength, N)
+end
 wind = hann(winLength); % calcualte window
-wClick = zeros(1,N); % preallocate
 wClick = clickBuff.*wind.'; % window click
-spClick = 20*log10(abs(fft(wClick,N))); % calculate spectra
+spClick = 20*log10(abs(fft(wClick,N))); % calculate spectra (zero-padded to N)
 spClickSub = spClick-sub; % account for bin width
-spClickSub = spClickSub(:,1:N/2); % reduce data to first half of spectra
+spClickSub = spClickSub(:,1:floor(N/2)+1); % DC through Nyquist
 specClickTf = spClickSub(detParam.specRange)+detParam.xfrOffset; % add tf offset
 
 % ---- calculate peak frequency ----
@@ -110,7 +119,10 @@ ppSignal = P+tfPeak;
                     uppc = uppc(uniqueIndex);
                 end
                 % interpolate for frequencies user wants
-
+                if max(f_desired) > max(f) || min(f_desired) < min(f)
+                    warning('Requested %g-%g Hz extends beyond transfer function range (%g-%g Hz); values will be linearly extrapolated.', ...
+                        min(f_desired), max(f_desired), min(f), max(f))
+                end
                 uppc = interp1(f, uppc, f_desired, 'linear', 'extrap');
                 f = f_desired;
             end

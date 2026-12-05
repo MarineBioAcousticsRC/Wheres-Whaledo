@@ -85,6 +85,17 @@ end
 
 fig.Position = ww_screen_pos(brushing.params.figPosition); % scaled to this monitor
 brushing.hFig = fig;
+
+% Newer MATLAB releases switch the figure to legacy exploration modes the
+% first time brush/zoom is turned on, and refuse if an axes toolbar has
+% already been customized (the axtoolbar calls below). Switch it up front,
+% before any toolbar exists. Older releases don't have/need this.
+if exist('enableLegacyExplorationModes', 'file')
+    try
+        enableLegacyExplorationModes(fig);
+    catch
+    end
+end
 % three scatters per array, in order: t vs az, t vs el, az vs el
 % (array 1 is hScatter(1:3), array 2 is hScatter(4:6))
 brushing.hScatter = gobjects(3*nArr,1);

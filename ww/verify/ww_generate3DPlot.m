@@ -19,6 +19,7 @@ if isempty(fig) || ~isvalid(fig)
         'MenuBar','none',...
         'Position',ww_screen_pos(brushing.params.pos3D));
 end
+ww_force_light(fig);
 
 % -------- load existing state --------
 S = [];

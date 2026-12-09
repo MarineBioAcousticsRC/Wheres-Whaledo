@@ -5,8 +5,7 @@ M = (1:length(brushing.params.colorMat)-2).'; % color box position vector
 fig = findall(0, 'Type', 'figure', 'name', 'Legend of Label Colors');
 
 if isempty(fig)
-    fig = figure('Name', 'Legend of Label Colors', 'Position', brushing.params.commandLegendPos;
-);
+    fig = figure('Name', 'Legend of Label Colors', 'Position', brushing.params.commandLegendPos);
 end
 set(fig, 'MenuBar', 'None'); % Hide Menu bar
 set(fig, 'NumberTitle', 'off')

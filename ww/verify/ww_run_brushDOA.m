@@ -85,6 +85,7 @@ end
 
 fig.Position = ww_screen_pos(brushing.params.figPosition); % scaled to this monitor
 brushing.hFig = fig;
+ww_force_light(fig);
 
 % Newer MATLAB releases switch the figure to legacy exploration modes the
 % first time brush/zoom is turned on, and refuse if an axes toolbar has

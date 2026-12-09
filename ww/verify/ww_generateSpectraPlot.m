@@ -32,6 +32,7 @@ function ww_generateSpectraPlot(mode, DET, f, Ind)
             'MenuBar','none', ...
             'Position',ww_screen_pos(brushing.params.spectraPos));
     end
+    ww_force_light(fig);
 
     % -------- load existing state --------
     S = [];

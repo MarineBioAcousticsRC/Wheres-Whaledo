@@ -30,6 +30,7 @@ function ww_generateColorSchemeLegend(brushing, mode, labels, colorIdx)
             'NumberTitle', 'off', ...
             'MenuBar', 'none');
     end
+    ww_force_light(fig);
 
     % try to load existing state
     S = [];
